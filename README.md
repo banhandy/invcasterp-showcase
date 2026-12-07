@@ -15,7 +15,8 @@ shipped, certified part and the general ledger behind it.
 | ![Cost of goods manufactured, built from the general ledger](screenshots/cogm.png) | ![Quality dashboard: pass rate, calibration, CAPA backlog, NCR aging](screenshots/quality-dashboard.png) |
 | **COGM:** built from the general ledger, so it ties to the trial balance | **Quality:** pass rate, calibration status, CAPA backlog, NCR aging |
 
-<sub>Screenshots use seeded sample data.</sub>
+<sub>Screenshots use sample data: a seeded sample company above, and mock data for the planning, shop-floor and AI screens
+further down.</sub>
 
 ---
 
@@ -23,18 +24,18 @@ shipped, certified part and the general ledger behind it.
 
 | | |
 |---|---|
-| Backend feature modules | **107** |
-| REST endpoints | **~1,100** (OpenAPI spec generated from source) |
-| Reports and dashboards | **38** report pages, plus role dashboards |
-| Printable documents | **30** PDF templates (orders, invoices, certificates, travelers, check sheets, labels) |
+| Backend feature modules | **108** |
+| REST endpoints | **~1,150** (OpenAPI spec generated from source) |
+| Reports and dashboards | **38** report pages with CSV export and print, plus role dashboards |
+| Printable documents | **30** PDF templates (orders, invoices, certificates, travelers, check sheets, labels), plus dot-matrix forms with a print preview |
 | Background jobs | **9** scheduled jobs and alerts |
-| Database | **~250 tables · 650+ foreign keys · 270+ CHECK constraints** (SQL Server) |
-| Schema migrations | **~400**, versioned and replayable |
-| Automated tests | **685** Jest test files · **164** Playwright end-to-end specs |
-| Pre-push verification gates | **43** |
-| Code | ~275k lines backend JS · ~145k lines frontend |
+| Database | **~260 tables · 650+ foreign keys · 270+ CHECK constraints** (SQL Server) |
+| Schema migrations | **~410**, versioned and replayable |
+| Automated tests | **831** Jest test files · **181** Playwright end-to-end specs · **239** frontend unit test files |
+| Pre-push verification gates | **44** |
+| Code | ~210k lines backend · ~150k lines frontend · ~150k lines of backend tests |
 
-<sub>Figures as of November 2026.</sub>
+<sub>Figures as of December 2026.</sub>
 
 ---
 
@@ -45,12 +46,38 @@ shipped, certified part and the general ledger behind it.
 | **Sales & CRM** | Inquiry pipeline → quotation → sales order → delivery → AR invoice → payment; multi-currency price lists; AS9100 order review; customer complaints and account-health dashboard; new-product introduction stage gates (tooling → wax → shell → casting → NDT → PPAP) |
 | **Procurement** | Purchase request → RFQ → PO → goods receipt → supplier invoice with 3-way match and tolerance → payment; landed cost allocation; GR/IR clearing; supplier evaluation and certification |
 | **Foundry operations** | The investment-casting process recorded stage by stage (see below), with melt heats tracked down to the poured part |
-| **Manufacturing** | BOMs, routings, work centers and machines, work orders, shop-floor confirmation with run readings, MRP, subcontracting / outside processing, tooling and dies |
-| **Planning & maintenance** | Shift calendars; a planner board that proposes each machine's schedule and re-plans around breakdowns; full CMMS with preventive-maintenance plans, SLAs, independent verification of repairs, and maintenance cost posted to the ledger |
+| **Manufacturing** | BOMs, routings, work centers and machines, work orders, shop-floor confirmation with run readings, touch-panel kiosk screens with barcode scanning, MRP, subcontracting / outside processing, tooling and dies |
+| **Planning & maintenance** | Shift calendars; a planner board that shows each machine's load, proposes its schedule and re-plans around breakdowns; full CMMS with preventive-maintenance plans, SLAs, independent verification of repairs, and maintenance cost posted to the ledger |
 | **Quality** | Quality plans with ballooned drawings and check sheets; first-piece gate; incoming, in-process and final inspection to plan; NCR, MRB and CAPA with per-defect disposition; operator certification; calibration; quality certificates |
 | **Inventory** | Multi-warehouse and bin locations, lot and heat tracking, shelf-life expiry, stock counts, perpetual stock card |
-| **Finance** | Double-entry general ledger fed by every operational module; fiscal period close; multi-currency with per-currency AR/AP accounts and FX revaluation; fixed assets; bank reconciliation; withholding tax; standard costing, WIP → COGM → COGS; Indonesian Faktur Pajak with PPN and PPh 22 |
-| **Platform** | Multi-company tenancy, role-based permissions, configurable approval rules, field-level audit trail, PDF document generation, document email, scheduled jobs and alerts, real-time multi-user sync, an AI assistant with read-only database tools, a document library with semantic search, in-app role guides and tours |
+| **Finance** | Double-entry general ledger fed by every operational module; fiscal period close; multi-currency with per-currency AR/AP accounts, bank transfers across currencies and FX revaluation; customer down payments and supplier advances; fixed assets; bank reconciliation; withholding tax; standard costing, WIP → COGM → COGS; Indonesian Faktur Pajak with PPN and PPh 22 |
+| **Platform** | Multi-company tenancy, role-based permissions, configurable approval rules, field-level audit trail, PDF and dot-matrix document printing, document email, scheduled jobs and alerts, real-time multi-user sync, an AI assistant that answers from the ERP data or from an approved document library with citations, in-app role guides and tours |
+
+### Planning and the shop floor
+
+![Planner board: one week of a machining centre, with machine load, a maintenance slot and a late-order warning](screenshots/planner.png)
+
+<sub>**Planner board.** Each machine's week on its shift calendar: planned, running and finished operations, a preventive
+maintenance slot that blocks the machine, firm bars the auto-scheduler won't move, and each machine's load for the rest of the
+week. Conflicts such as an order finishing after its due date are listed beside the board.</sub>
+
+| | |
+|---|---|
+| ![MRP: shortages with the action for each item, manufacture or purchase](screenshots/mrp.png) | ![Machine Run board: every cycle machine with its job, counts and state](screenshots/shopfloor-machine-run.png) |
+| **MRP:** demand against supply per item, with an action message, an order-by date and a timeline; selected lines become work orders or purchase requests | **Machine Run:** a live board of cycle machines, showing what each one runs, its good and rejected counts, and whether it is paused, waiting for first-piece QC or down |
+
+![Batch Machines touch screen in kiosk mode: start and stop furnaces, autoclaves and ovens](screenshots/shopfloor-batch-machines.png)
+
+<sub>**Touch-panel kiosk.** The shop-floor screens have a kiosk mode for touch panels: large controls, a barcode scanner, and no
+office menus. Batch Machines starts and stops a melt, a dewax, a shell burnout or a heat treatment with one tap. A stopped
+batch waits in its own list until the operator writes its process log.</sub>
+
+### AI assistant and knowledge library
+
+| | |
+|---|---|
+| ![Ai-Zen assistant: a defect Pareto from the ERP data, then an answer from the document library with its sources](screenshots/ai-assistant.png) | ![Ai-Zen Library: documents with extraction, approval and indexing status](screenshots/ai-library.png) |
+| **Ai-Zen assistant:** answers from the ERP data through read-only tools and shows the steps it ran. Ask with `@library` and it answers from approved documents, listing each passage it used by page | **Ai-Zen Library:** PDFs are extracted and split into passages, approved by a second person, then indexed, with live progress per file. Only approved, fully indexed documents are visible to the assistant |
 
 ### The foundry process it models
 
@@ -122,14 +149,16 @@ master's cost, and that value waits in deferred COGS until the invoice recognise
 **Sales & CRM**
 - Inquiry pipeline with follow-up tracking, quotations, and sales orders with AS9100 order review and customer requirements
 - Delivery notes with packing (packages, packing list, commercial invoice), mill certificate and certificate of conformance
-- AR invoices with PPN, down-payment invoices and advance application, credit memos, customer payments
+- AR invoices with PPN, credit memos, customer payments; down payments taken per sales-order line and deducted from each
+  invoice in proportion
 - Customer returns received line by line and settled on both the goods and the money
 - Customer activities (calls, visits, meetings), CRM dashboard, customer complaints, account-health scoring
 - New-product introduction stage gates through PPAP; multi-currency price lists and pricing rules
 
 **Procurement**
 - Purchase requests (manual or from MRP), RFQ, purchase orders, goods receipts with incoming inspection
-- Supplier invoices with configurable 3-way-match tolerance and variance approval; supplier payments and advances
+- Supplier invoices with configurable 3-way-match tolerance and variance approval; supplier payments, and advances paid
+  against a purchase order; a partly received order can be closed short
 - Landed-cost shipments and allocation, GR/IR clearing, purchase returns, supplier debit memos
 - Supplier certifications, evaluations and scorecard; supplier status, where a blocked supplier stops new purchase orders;
   item–supplier prices and lead times
@@ -140,6 +169,9 @@ master's cost, and that value waits in deferred COGS until the invoice recognise
 - Product data management (BOMs and routings), work centers, machines with runs, cycles and batches, work orders, rework orders
 - Shop-floor operation queue with QR scanning, confirmation and downtime logging; process settings recorded before work starts
   and readings at the plan's check points; shop travelers, cluster route cards and the foundry log register
+- Touch-panel kiosk mode: large controls, steppers and choice buttons instead of typing, a hardware barcode scanner; a live
+  board of cycle machines; one-tap start and stop for furnace, autoclave, burnout and heat-treatment batches
+- Production receipts split across the order's melt heats, each limited to what it has left
 - MRP that generates work orders and purchase requests; capacity load on the shift calendar
 - Subcontracting and outside processing, with approval to switch an operation to a vendor or back in-house; subcontract
   orders without a work order; a vendor's faulty rework settled by debit note
@@ -150,12 +182,14 @@ master's cost, and that value waits in deferred COGS until the invoice recognise
 **Planning & maintenance**
 - Shift calendars: templates, weekly patterns, holidays and exceptions, per work center
 - Planner board: an auto-schedule proposal for each machine (one die per injection press), applied and pinned as firm by the
-  planner, re-planned automatically when a machine breaks down; preventive maintenance shown on the same board
+  planner, re-planned automatically when a machine breaks down; preventive maintenance shown on the same board; each
+  machine's load, filters that highlight conflicts, late or firm work, and a conflict list beside the board
 - Corrective maintenance: anyone can request, a supervisor accepts, and the repair is verified by someone who did not do it
 - Preventive-maintenance plans with approval and revisions, task checklists, per-shift daily checks and an annual baseline
 - SLA per priority with due times and an escalation job; failure codes
 - Spare parts and outside service charged to the maintenance order and posted to the ledger
-- Reports: MTBF and MTTR, PM compliance, maintenance cost, breakdown Pareto, each machine's history
+- Reports with charts and department filters: MTBF and MTTR, PM compliance, maintenance cost, breakdown Pareto, each
+  machine's history
 
 **Quality**
 - Quality plans with characteristics measured at each shop-floor stage, ballooned drawings printed into the plan and its check
@@ -174,10 +208,13 @@ master's cost, and that value waits in deferred COGS until the invoice recognise
 - Fiscal periods with period and year-end close, opening balances, budgets, cost centers
 - Multi-currency: each currency posts only to the AR and AP accounts designated for it, and an order in a currency its
   supplier's AP account cannot hold is refused up front; FX revaluation runs that can be reversed
-- Bank accounts, bank statement import and reconciliation, petty cash, cash-flow forecast
+- Bank accounts, bank statement import and reconciliation, petty cash, cash-flow forecast; a payment always goes through a
+  bank account in its own currency, and bank transfers move money between accounts with each side in its own currency
 - Indonesian tax: PPN by the customer's tax treatment; the Faktur Pajak as its own document over one or several invoices, with
-  "bill together" for one customer; withheld PPN and PPh 22 recorded on the customer's receipt; the weekly tax exchange rate;
-  e-Faktur export and PPN reconciliation
+  "bill together" for one customer; the down-payment faktur (uang muka) and the settlement faktur of the invoice it is
+  deducted from; withheld PPN and PPh 22 recorded on the customer's receipt; the weekly tax exchange rate; e-Faktur export and
+  PPN reconciliation
+- Standard cost set for purchased items, with its ledger entry previewed before it posts
 - Fixed assets, withholding tax
 
 **Reports (38)**
@@ -187,15 +224,22 @@ master's cost, and that value waits in deferred COGS until the invoice recognise
   material issue, rework movement, casting yield, revert recovery, scrap Pareto, cost of quality
 - Operations: OEE, downtime, capacity load, sales summary, outstanding orders and delivery detail, purchase summary and
   tracking, item price history, fixed-asset mutation and disposal
+- Profit and loss and balance sheet with KPI cards, prior-period comparison and drill-down to the journal lines; CSV export
+  and print on the report screens
 
 **Platform**
 - Multiple companies, users, roles and permissions, configurable approval rules, KPI targets
 - Field-level audit trail, where a journal line's history leads back to its source document; attachments, notifications,
-  real-time updates across users; records past their editable stage open read-only
-- 30 printable PDF documents; document email with correspondence history; inbound mailbox polling; scheduled reports
+  real-time updates across users; records past their editable stage open read-only; a void asks for its reason first
+- Signing out, deactivating a user or resetting a password ends that user's sessions on the server
+- 30 printable PDF documents, and dot-matrix forms for continuous-feed printers with a preview before printing; document email
+  with correspondence history; inbound mailbox polling; scheduled reports
 - A public QR verification page for printed documents
-- An AI assistant with read-only database tools, where every question and every query it runs is logged
-- An AI Library: documents uploaded, approved, split into passages and indexed for semantic search
+- List screens with a stats row counted across the whole company, sticky row actions and keyboard navigation
+- An AI assistant with read-only database tools, where every question and every query it runs is logged; a source selector
+  (auto, ERP database or document library) and `@library` mentions, with answers that cite the passages they used
+- An AI Library: PDFs extracted (with an OCR fallback) and split into passages, approved by a second person, then indexed
+  for semantic search, with progress shown per file
 - In-app onboarding: role playbooks, a guide drawer on every screen, and a spotlight tour
 
 </details>
@@ -208,13 +252,13 @@ master's cost, and that value waits in deferred COGS until the invoice recognise
 flowchart LR
     U[Browser<br/>React SPA] -- HTTPS / REST --> N[Nginx]
     U <-- WebSocket --> N
-    N --> A[Express API<br/>107 modules]
+    N --> A[Express API<br/>108 modules]
     A --> DB[(SQL Server)]
     A --> PDF[Puppeteer / PDFKit<br/>pdf-lib<br/>document rendering]
     A --> MAIL[SMTP / IMAP<br/>document email]
     A --> JOB[node-cron<br/>scheduled jobs]
     A --> AI[LLM providers<br/>read-only tools]
-    EMB[Python indexer<br/>multilingual embeddings] --> DB
+    EMB[Python workers<br/>Docling extraction<br/>multilingual embeddings] --> DB
 ```
 
 - **Backend:** each feature module follows the same `routes → controller → service → validation` structure. Every route passes
@@ -263,13 +307,19 @@ and pin bars as firm. When a machine breaks down, its remaining work is re-plann
 maintenance SLA clocks are all measured on that same calendar, and past periods are frozen, so editing a calendar never
 rewrites history.
 
+### 7. An AI assistant you can check
+The assistant reads the ERP only through read-only tools, and every question and every query it runs is logged. Documents
+reach it only after a second person approves them and every passage is indexed; third-party licensed documents also need a
+legal-clearance reference. An answer from the library lists the document, page and passage it used, so a reader can check it
+against the source, and library content is never sent to free-tier models.
+
 ---
 
 ## Engineering discipline
 
 A system with this many interacting rules breaks in ways ordinary tests miss, so verification became its own body of work:
 
-- **A 43-gate pre-push suite.** It checks things a linter can't, for example that every enum value a script sends is one the
+- **A 44-gate pre-push suite.** It checks things a linter can't, for example that every enum value a script sends is one the
   validator accepts, or that cost and currency figures keep their scale through a calculation.
 - **Schema parity.** Every migration is applied to both the sample and the production database, and a gate fails if their
   schemas ever differ.
@@ -282,6 +332,11 @@ A system with this many interacting rules breaks in ways ordinary tests miss, so
   definitions, so the docs can't drift from the code.
 - **Focused audits**, each with its own checklist and verification tooling: security, tenancy, RBAC and segregation of duties,
   transaction atomicity, input validation, concurrency, financial posting and costing.
+- **Data migration through the application's own rules.** Opening data is loaded through the API in-process, against the same
+  validation the screens use, never by writing tables directly. Each loader has a dry run and a verify pass, and refuses to run
+  without a recent backup. The full load is rehearsed end to end on a test company first.
+- **The sample data sends only what a screen can send.** The seed script is held to the fields each screen's form can submit,
+  and anything else is derived on the server, because a field only the script sends can hide a bug the screen has.
 
 ---
 
@@ -289,10 +344,10 @@ A system with this many interacting rules breaks in ways ordinary tests miss, so
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, Vite, React Router, TanStack React Query, React Hook Form, Zod, Tailwind CSS, Recharts / ApexCharts, React Flow (document graph), html5-qrcode (shop-floor scanning) |
+| Frontend | React 18, Vite, React Router, TanStack React Query, React Hook Form, Zod, Tailwind CSS, Recharts / ApexCharts, React Flow (document graph), html5-qrcode (shop-floor scanning), react-markdown (AI answers) |
 | Backend | Node.js, Express, `mssql`, express-validator, JWT, Socket.IO, Winston, node-cron, Helmet, rate limiting, Multer (uploads), Swagger UI (API explorer) |
 | Documents | Puppeteer and PDFKit (PDF), pdf-lib (merging drawings into plans), QR codes, Nodemailer + ImapFlow + mailparser (email) |
-| AI | Google Gemini or any OpenAI-compatible gateway (OpenRouter, Cerebras), restricted to read-only tools; Python with sentence-transformers (multilingual E5) for semantic search |
+| AI | Google Gemini or any OpenAI-compatible gateway (OpenRouter, Cerebras), restricted to read-only tools; Python with Docling (PDF extraction, OCR fallback) and sentence-transformers (multilingual E5) for semantic search |
 | Database | Microsoft SQL Server |
 | Testing | Jest, Supertest, Playwright |
 | Delivery | GitHub Actions, PM2, Nginx |
